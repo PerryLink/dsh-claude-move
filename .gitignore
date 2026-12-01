@@ -3,3 +3,4 @@ dev/
 .rc6-check/
 *.tgz
 .playwright-mcp/
+.tmp/
