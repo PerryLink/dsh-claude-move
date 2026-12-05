@@ -11,6 +11,8 @@
 
 चार-स्रोत माइग्रेशन विज़ार्ड और सत्र आयातक: केवल प्रतिलिपि, कुछ भी हटाया या बदला नहीं जाता, हर लेखन से पहले स्वीकृति; एक बार इंस्टॉल करें और पुराने प्रोजेक्ट का संदर्भ आगे बढ़ाएँ।
 
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
+
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
