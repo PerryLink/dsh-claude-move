@@ -19,12 +19,24 @@ const entry = join(repositoryRoot, 'index.mjs')
 /** One cordis.yml: real service rows, then the plugin row with config. */
 function configFor(pluginRow, claudeHome, configLines = []) {
   return [
-    "- name: '@deepseek-ai/dsh-system-prompt'",
-    "- name: '@deepseek-ai/dsh-tools'",
-    // 0.2.2 moved raw batch execution behind a pluggable executor: without a
-    // selected executor ToolsService.execute() refuses every call.
-    "- name: '@deepseek-ai/dsh-tool-executor-native'",
-    "- name: '@deepseek-ai/dsh-commands'",
+    '- id: session',
+    "  name: '@deepseek-ai/dsh-session-store'",
+    '- id: session-data-persisted',
+    "  name: '@deepseek-ai/dsh-session-data-persisted'",
+    // alpha.4: SystemPrompt injects sessionProjections, and dsh-tools injects
+    // systemPrompt, so the registry and the prompt row must come first.
+    '- id: session-projection',
+    "  name: '@deepseek-ai/dsh-session-projection'",
+    '- id: system-prompt',
+    "  name: '@deepseek-ai/dsh-system-prompt'",
+    '- id: tools',
+    "  name: '@deepseek-ai/dsh-tools'",
+    // alpha.4 resolves every tools lookup against a root registry; the native
+    // row is what makes ctx.tools.getAll()/execute() dispatchable.
+    '- id: tool-registry-native',
+    "  name: '@deepseek-ai/dsh-tool-registry-native'",
+    '- id: commands',
+    "  name: '@deepseek-ai/dsh-commands'",
     `- name: ${JSON.stringify(pluginRow)}`,
     '  config:',
     `    claudeHome: ${JSON.stringify(claudeHome)}`,
@@ -85,12 +97,18 @@ test('Loader hot-reload: an enableWebPanel config edit cycles the panel routes c
   const fixture = join(repositoryRoot, 'test', 'fixtures', 'mock-webserver.mjs')
   const configPath = join(temporaryRoot, 'reload.yml')
   writeFileSync(configPath, [
-    "- id: sysprompt",
+    "- id: session-projection",
+    "  name: '@deepseek-ai/dsh-session-projection'",
+    "- id: system-prompt",
     "  name: '@deepseek-ai/dsh-system-prompt'",
     "- id: tools",
     "  name: '@deepseek-ai/dsh-tools'",
-    "- id: executor",
-    "  name: '@deepseek-ai/dsh-tool-executor-native'",
+    "- id: tool-registry-native",
+    "  name: '@deepseek-ai/dsh-tool-registry-native'",
+    "- id: session",
+    "  name: '@deepseek-ai/dsh-session-store'",
+    "- id: session-data-persisted",
+    "  name: '@deepseek-ai/dsh-session-data-persisted'",
     "- id: commands",
     "  name: '@deepseek-ai/dsh-commands'",
     "- id: mock-webserver",

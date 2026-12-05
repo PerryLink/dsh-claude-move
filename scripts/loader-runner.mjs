@@ -104,7 +104,7 @@ try {
     const webServer = /** @type {any} */ (ctx.get('webServer'))
     if (webServer === undefined) throw new Error('reload: the mock webServer row did not mount')
     const assertBase = () => {
-      const names = ctx.tools.schemas().map((schema) => schema.name)
+      const names = ctx.tools.getAll().map((definition) => definition.name)
       for (const name of ['claude_scan', 'import_claude', 'move_detect', 'move_preview', 'move_run']) {
         if (!names.includes(name)) throw new Error(`reload: ${name} tool is missing`)
       }
@@ -131,7 +131,7 @@ try {
     process.stdout.write(`DSH_LOADER_RESULT ${JSON.stringify({ routes: webServer.list().length, cycled: true })}\n`)
   } else {
   // Authoritative registries carry the plugin's contributions.
-  const toolNames = ctx.tools.schemas().map((schema) => schema.name)
+  const toolNames = ctx.tools.getAll().map((definition) => definition.name)
   for (const name of ['claude_scan', 'import_claude']) {
     if (!toolNames.includes(name)) throw new Error(`Loader composition: ${name} tool is missing`)
   }

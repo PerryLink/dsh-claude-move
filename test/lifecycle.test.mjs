@@ -10,8 +10,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import * as plugin from '../index.mjs'
 
@@ -36,8 +38,12 @@ function makeAgent(session) {
 /** 组装真实 Cordis 上下文（真实 systemPrompt/tools/commands 注册表）。 */
 async function mountHarness(config = {}) {
   const ctx = new Context()
+  // alpha.4: SystemPrompt injects sessionProjections and dsh-tools injects
+  // systemPrompt; the native root makes ctx.tools.getAll() dispatchable.
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(CommandRuntime)
   const session = { id: 's1', header: {}, events: [], append() {} }
   const agent = /** @type {any} */ (makeAgent(session))
@@ -67,7 +73,7 @@ test('module carries no default export and Loader unwrap round-trips the namespa
 test('disposing the contributing fiber removes the move tools and commands', async () => {
   const harness = await mountHarness()
   try {
-    const toolNames = () => harness.ctx.tools.schemas().map((schema) => schema.name)
+    const toolNames = () => harness.ctx.tools.getAll().map((definition) => definition.name)
     const commandNames = () => harness.ctx.commands.list(harness.agent).map((entry) => entry.name)
     for (const name of ['claude_scan', 'import_claude', 'move_detect', 'move_preview', 'move_run']) {
       assert.ok(toolNames().includes(name), `${name} tool should be registered`)
