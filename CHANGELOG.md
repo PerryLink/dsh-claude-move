@@ -6,6 +6,22 @@
 
 - Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
 
+## [0.4.22] - 2026-11-22
+
+### Changed
+
+- Declare DeepSeek Harness 0.2.3-alpha.1 support and raise the `engines.dsh` lower bound to `0.2.0-0` for the community listing.
+
+### Fixed
+
+- Ship the README media in the npm tarball; refresh the family roster to the current 99 plugins and show the recorded demo animation.
+
+## [0.4.21] - 2026-11-18
+
+### Changed
+
+- Align the devDependencies with the 0.2.2-rc.4 host line and declare the rc.4 transitive host packages `dsh-error` and `dsh-scope`.
+
 ## [0.4.19] - 2026-11-05
 
 ### Changed
