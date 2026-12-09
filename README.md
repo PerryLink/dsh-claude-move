@@ -13,6 +13,8 @@
 
 最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05）。
 
+> **维护状态**：2026-10-05 起功能冻结（feature-frozen）——不再新增功能，但兼容性与缺陷修复仍会发版（0.4.17–0.4.24 均为冻结后的兼容/修复版本）。未退役。
+
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
@@ -361,7 +363,7 @@ profile patch 覆盖示例：
 
 ## 兼容性
 
-- 面向 `dsh 0.1.6-alpha.2`（web profile，会话格式 V3）；`engines.dsh` 与 peer 依赖按 `package.json` 声明（当前为 `>=0.1.6-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.2-0 <0.3.0`）；0.2.1 线静态兼容（无运行时验证记录）。已于 2026-09-18 核验（checkJs 类型门 + 287 项断言、38 个套件）。宿主没有 `sessions.open()` 时，面板「打开会话」按钮改为置灰渲染并带说明 title，不再消失。Node `^22.19 || >=24.9`。
+- 面向 `dsh 0.2.3-alpha.4`（web profile，会话格式 V3）；`engines.dsh` 与 peer 依赖按 `package.json` 声明（当前为 `>=0.1.6-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.2-0 <0.3.0 || >=0.2.3-0 <0.3.0-0`）；0.2.1/0.2.2 线静态兼容（无运行时验证记录）。已于 2026-12-05 核验（checkJs 类型门 + 287 项断言、38 个套件）。宿主没有 `sessions.open()` 时，面板「打开会话」按钮改为置灰渲染并带说明 title，不再消失。Node `^22.19 || >=24.9`。
 - `0.1.2-rc.1`（2026-09-04 已适配）：会话信封保留 ignorable 字段但仅用于存量日志读取兼容——Session.append 仍无法盖章，门控行为不变。
 - 0.4.0 内置 `sessionPersistence` 双基线运行时 shim，按 API 形状特性探测（绝不按版本号猜测）：旧 API（`create`/`append`/`readFrom`，`list()` 返回会话头）与 handle seam（`create` 返回 `SessionHandle`，`list()`/`stat()` 返回快照）都能工作。handle seam 已随 alpha 线发布（`@deepseek-ai/dsh-session-persistence` / `-jsonl` `0.1.5-rc.2`），因此 compat workflow 可以覆盖它。handle 路径上每次 append 之后必须 `flush()`（耐久屏障）并成对 `close()`（单写所有权）；header 盖上后端当前格式版本并显式补 `isSeeded`；缺失的 assistant model 来源回退 provider；自 0.4.5 起，后端格式版本 >= 2 时合成的 `assistant/message` 带 `stream: []`——V3 的 `Session.fromRestore` 断言 `Array.isArray(data.stream)`，缺它则日志能写入、能读回却不可续聊。导入扫描的清理在列表元素的 `header.id` 无法解析时拒绝执行，绝不静默清空 `imports.json`。
 - 最近针对全新 tarball 安装验证：真实扫描、真实批量导入（幂等重导入）、工作区挂载与持久化产物均已确认；macOS/Linux 由 CI 矩阵覆盖。导入日志为会话格式 V3，`dsh <= 0.1.2-rc.1` 无法读取（升级是单向的；回退办法是从源 transcript 重新导入）。
