@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
@@ -38,6 +39,9 @@ function makeAgent(session) {
 /** 组装真实 Cordis 上下文（真实 systemPrompt/tools/commands 注册表）。 */
 async function mountHarness(config = {}) {
   const ctx = new Context()
+  // 0.3.0: SessionProjectionRegistry injects `sessionData`, so the provider must
+  // load before the registry (and before the services that inject it).
+  await ctx.plugin(PersistedSessionDataService)
   // alpha.4: SystemPrompt injects sessionProjections and dsh-tools injects
   // systemPrompt; the native root makes ctx.tools.getAll() dispatchable.
   await ctx.plugin(SessionProjectionRegistry)

@@ -18,9 +18,15 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { checkSessionLog, SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepseek-ai/cordis'
 import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import { Session } from '@deepseek-ai/dsh-session-store'
 import { importTranscript, runExport, injectContext } from '../index.mjs'
+
+// 0.3.0: array data binds the sessionData service instance that creates it.
+const dataServiceContext = new Context()
+new PersistedSessionDataService(dataServiceContext)
 
 /**
  * Alpha.4 removed the static `Session.fromRestore` boundary. Rebuild it from
@@ -35,7 +41,7 @@ import { importTranscript, runExport, injectContext } from '../index.mjs'
 function restoreSession(id, events, header, inheritedEventCount = 0) {
   const data = new ArraySessionData(checkSessionLog(
     SessionId(id), header, events, SessionLogOffset(inheritedEventCount), 'snapshot',
-  ))
+  ), dataServiceContext.sessionData)
   return Session.fromData(data, { mode: 'restore' })
 }
 

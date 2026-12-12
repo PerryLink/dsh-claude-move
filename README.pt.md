@@ -11,7 +11,7 @@
 
 Um assistente de migração de quatro fontes mais um importador de sessões: só cópia, nada é movido ou apagado, e toda escrita passa antes por aprovação; instale uma vez e continue o contexto do projeto antigo.
 
-Última verificação: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
