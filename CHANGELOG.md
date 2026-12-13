@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Docs: refresh the verified-host bullet in all five READMEs to `dsh-v0.3.0-rc.1` (2026-12-12) and align the stated `engines.dsh` with `package.json`. No code/API change (frozen repository).
+
 ## [0.4.26] - 2026-12-12
 
 - Compatibility: verify against DeepSeek Harness 0.3.0-rc.1 and refresh the five-language README verification stamps; declared ranges are aligned to 0.3.0-rc.1 (engines.dsh/peers only gain >=0.3.0-0 <0.4.0-0 where the previous range did not already admit it).
