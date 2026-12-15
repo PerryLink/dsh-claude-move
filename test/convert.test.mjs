@@ -121,6 +121,66 @@ test('convertClaudeJsonl: sessionId 覆盖参数生效', () => {
   assert.ok(ids[0].startsWith('import:custom-id:u1'))
 })
 
+test('convertClaudeJsonl: string tool_result content is preserved as a text block', () => {
+  const raw = [
+    JSON.stringify({ type: 'user', sessionId: 's-string-result', timestamp: '2026-08-01T10:00:00.000Z', message: { role: 'user', content: 'read a.txt' } }),
+    JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-08-01T10:00:01.000Z',
+      message: {
+        role: 'assistant',
+        content: [
+          { type: 'text', text: 'reading' },
+          { type: 'tool_use', id: 'call-1', name: 'Read', input: { file_path: 'a.txt' } },
+        ],
+      },
+    }),
+    JSON.stringify({
+      type: 'user',
+      timestamp: '2026-08-01T10:00:02.000Z',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'call-1', content: 'file contents', is_error: false }] },
+    }),
+  ].join('\n')
+  const out = convertClaudeJsonl(raw)
+  const results = out.events.filter((event) => event.type === 'tool/result')
+  assert.equal(results.length, 1)
+  assert.deepEqual(results[0].data.message.content, [{ type: 'text', text: 'file contents' }])
+})
+
+test('convertClaudeJsonl: tool_result attaches to the step that declared its call id', () => {
+  const raw = [
+    JSON.stringify({ type: 'user', sessionId: 's-ids', timestamp: '2026-08-01T10:00:00.000Z', message: { role: 'user', content: 'run two tools' } }),
+    JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-08-01T10:00:01.000Z',
+      message: { role: 'assistant', content: [{ type: 'tool_use', id: 'call-a', name: 'Read', input: { file_path: 'a' } }] },
+    }),
+    JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-08-01T10:00:02.000Z',
+      message: { role: 'assistant', content: [{ type: 'text', text: 'second assistant message' }, { type: 'tool_use', id: 'call-b', name: 'Read', input: { file_path: 'b' } }] },
+    }),
+    JSON.stringify({
+      type: 'user',
+      timestamp: '2026-08-01T10:00:03.000Z',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'call-a', content: 'result-a' }] },
+    }),
+    JSON.stringify({
+      type: 'user',
+      timestamp: '2026-08-01T10:00:04.000Z',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'call-b', content: 'result-b' }] },
+    }),
+  ].join('\n')
+  const out = convertClaudeJsonl(raw)
+  const results = out.events.filter((event) => event.type === 'tool/result')
+  assert.equal(results.length, 2)
+  const byCall = Object.fromEntries(results.map((event) => [event.data.message.toolCallId, event.data.message.content]))
+  assert.deepEqual(byCall['call-a'], [{ type: 'text', text: 'result-a' }])
+  assert.deepEqual(byCall['call-b'], [{ type: 'text', text: 'result-b' }])
+  assert.equal(out.repaired.synthesized, 0)
+  assert.equal(out.repaired.orphanResults, 0)
+})
+
 test('convertClaudeJsonl: 空输入不产生事件', () => {
   const out = convertClaudeJsonl('')
   assert.equal(out.events.length, 0)

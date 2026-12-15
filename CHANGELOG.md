@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.4.27] - 2026-12-15
+
+### Fixed
+
+- Security, correctness, documentation, and DSH 0.3.x compatibility fixes from the 2026-12-14 audit; peer dependencies aligned to the 0.3 line.
+
 ### Fixed
 
 - Docs: refresh the verified-host bullet in all five READMEs to `dsh-v0.3.0-rc.1` (2026-12-12) and align the stated `engines.dsh` with `package.json`. No code/API change (frozen repository).
