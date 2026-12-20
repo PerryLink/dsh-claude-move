@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.4.30] - 2026-12-20
+
+- Add v2 modules, tests and main-entry wiring.
+
+
 ## [0.4.29] - 2026-12-18
 
 - **修复发布锁文件**：同步 `package-lock.json` 至 DSH `0.3.0-rc.4` 依赖（含 `@deepseek-ai/cordis` 4.2.1 等）；上一版本 `0.4.28` 的发布工作流因 `npm ci` 锁文件与 `package.json` 不一致而失败、未发布 npm；本版为修正后的补发版本。
