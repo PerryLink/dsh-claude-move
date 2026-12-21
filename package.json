@@ -148,8 +148,8 @@
     "resume"
   ],
   "engines": {
-    "node": "^22.19.0 || >=24.9.0",
-    "dsh": ">=0.1.6-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0"
+    "node": ">=24.9.0 <25",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "license": "Apache-2.0",
   "devDependencies": {
@@ -176,7 +176,7 @@
     "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.4",
     "@deepseek-ai/dsh-user-approval": "0.3.0-rc.4",
     "oxlint": "^0.18.1",
-    "@types/node": "^22.0.0",
+    "@types/node": "^24.0.0",
     "typescript": "^5.9.0",
     "@deepseek-ai/schemastery": "3.20.1",
     "@deepseek-ai/dsh-package-manifest": "0.3.0-rc.4",

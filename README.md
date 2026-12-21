@@ -1,3 +1,5 @@
+> **状态：限时日落（Timed-Sunset：2026-12-20 至 2027-06-18）** — 180 天迁移窗口后退役，请逐步迁移至标准 dsh-session-sync。
+
 <div align="center">
 
 <picture>
