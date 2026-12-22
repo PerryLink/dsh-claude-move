@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.4.32] - 2026-12-23
+
+- Maintenance release: sync the latest repository state, metadata and documentation.
+
 ## [0.4.31] - 2026-12-21
 
 - Maintenance release: sync the latest repository state, metadata and documentation.

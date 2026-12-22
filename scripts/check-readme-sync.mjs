@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Five-language README sync gate: every README must carry the same number of
 // `## ` sections as the Chinese source, state the install command, and contain
 // every configuration-table key. Section headings may be translated; the
