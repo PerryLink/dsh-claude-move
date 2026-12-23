@@ -35,7 +35,8 @@
     "NOTICE",
     "docs/*.md",
     "docs/assets/*",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "locale/*.json"
   ],
   "dsh": {
     "manifestVersion": 1,

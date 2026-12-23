@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "四源迁移向导",
+    "description": "将 Claude Code、Codex、OpenCode 与 Hermes 的会话、记忆、技能、指令和斜杠命令安全复制到 DeepSeek Harness：仅复制、需审批、幂等可重跑。",
+    "detail": "README.md"
+  }
+}
