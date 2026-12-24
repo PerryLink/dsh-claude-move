@@ -9,7 +9,7 @@ English | [简体中文](README.md)
 > Maintenance & Timed-Sunset notice: `dsh-claude-move` has been feature-frozen since `2026-10-05` and is in a 180-day Timed-Sunset migration window from `2026-12-20` to `2027-06-18` as session synchronization consolidates into `dsh-session-sync`. Compatibility and bugfix releases continue throughout the window; the plugin is not retired.
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
+DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -89,7 +89,7 @@ Key options can be tuned in your plugin configuration; see [docs/configuration.m
 
 ## Compatibility
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0`
+- **DeepSeek Harness**: `>=0.4.0-alpha.1 <0.5.0-0`
 - **Node.js**: `>=24.9.0 <25`
 - **Cordis ID**: `perrylink-claude-move`
 - **OS**: Windows, macOS, and Linux environments containing supported local agent directories

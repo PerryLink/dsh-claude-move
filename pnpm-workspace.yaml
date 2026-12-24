@@ -1,4 +1,5 @@
 minimumReleaseAgeExclude:
+  - '@deepseek-ai/*'
   - '@deepseek-ai/cosmokit@0.1.7-rc.2 || 0.2.1-alpha.1 || 0.3.0-alpha.1 || 0.3.0-rc.1 || 1.8.4 || 1.8.5 || 1.9.0 || 1.10.0 || 0.3.0-rc.4'
   - '@deepseek-ai/dsh-agent@0.1.2-alpha.3 || 0.1.2-alpha.5 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.2 || 0.2.1-alpha.1 || 0.2.2-rc.1 || 0.2.2-rc.3 || 0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.4'
   - '@deepseek-ai/dsh-attachment@0.1.2-alpha.3 || 0.1.2-alpha.5 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.2 || 0.2.1-alpha.1 || 0.2.2-rc.1 || 0.2.2-rc.3 || 0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.4'

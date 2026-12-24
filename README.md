@@ -9,7 +9,7 @@
 > 维护与日落窗口说明：`dsh-claude-move` 自 `2026-10-05` 起进入功能冻结期，并于 `2026-12-20` 至 `2027-06-18`（180 天迁移窗口）处于定期日落阶段（Timed-Sunset），后续跨会话同步与迁移能力统一收拢至 `dsh-session-sync`。窗口期内兼容性适配与缺陷修复照常发布，插件尚未退役。
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
+DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -89,7 +89,7 @@ dsh plugin --profile web add dsh-claude-move
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.4.0-0`
+- **DeepSeek Harness**：`>=0.4.0-alpha.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
 - **插件标识**：Cordis ID `perrylink-claude-move`
 - **操作系统**：支持存在上述源代理本地目录的 Windows、macOS 与 Linux 环境
