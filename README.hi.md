@@ -9,7 +9,7 @@
 > रखरखाव और समयबद्ध-बंद सूचना: `dsh-claude-move` की सुविधाएँ `2026-10-05` से फ्रीज़ हैं और यह `2026-12-20` से `2027-06-18` तक 180-दिन की समयबद्ध-बंद माइग्रेशन विंडो में है क्योंकि सत्र सिंक्रनाइज़ेशन `dsh-session-sync` में समेकित हो रहा है। इस विंडो के दौरान संगतता और बगफ़िक्स रिलीज़ जारी रहेंगे।
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
+DSH `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -89,7 +89,7 @@ DSH शुरू करें और इंटरैक्टिव माइग
 
 ## संगतता
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0`
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0`
 - **Node.js**: `>=24.9.0 <25`
 - **Cordis ID**: `perrylink-claude-move`
 - **OS**: Windows, macOS और Linux

@@ -9,7 +9,7 @@
 > Aviso de mantenimiento y retiro programado: `dsh-claude-move` tiene sus funciones congeladas desde `2026-10-05` y se encuentra en una ventana de migración de 180 días desde `2026-12-20` hasta `2027-06-18` mientras la sincronización de sesiones se consolida en `dsh-session-sync`. Las versiones de compatibilidad y corrección de errores continúan durante la ventana; el complemento no está retirado.
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
+DSH `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -89,7 +89,7 @@ Las opciones principales pueden ajustarse en la configuración del complemento; 
 
 ## Compatibilidad
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0`
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0`
 - **Node.js**: `>=24.9.0 <25`
 - **Cordis ID**: `perrylink-claude-move`
 - **SO**: Windows, macOS y Linux con directorios de agentes locales compatibles
