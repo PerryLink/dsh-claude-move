@@ -8,6 +8,7 @@
     ".": "./index.mjs",
     "./client": "./client/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "homepage": "https://github.com/PerryLink/dsh-claude-move#readme",

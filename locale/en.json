@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Four-Source Migration Wizard",
+    "description": "Safely copy sessions, memories, skills, instructions, and slash commands from Claude Code, Codex, OpenCode, and Hermes into DeepSeek Harness: copy-only, approval-gated, and idempotent.",
+    "detail": "README.md"
+  }
+}
