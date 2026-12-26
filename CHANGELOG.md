@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.4.34] - 2026-12-26
+
+- fix(dsh-0.4): add en locale export and PRAGMA busy_timeout on OpenCode SQLite reads
+
 ## [0.4.33] - 2026-12-24
 
 - Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.
