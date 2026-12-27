@@ -9,12 +9,17 @@
 > 维护与日落窗口说明：`dsh-claude-move` 自 `2026-10-05` 起进入功能冻结期，并于 `2026-12-20` 至 `2027-06-18`（180 天迁移窗口）处于定期日落阶段（Timed-Sunset），后续跨会话同步与迁移能力统一收拢至 `dsh-session-sync`。窗口期内兼容性适配与缺陷修复照常发布，插件尚未退役。
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Cordis ID `perrylink-claude-move`
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
 > npm 累计下载量：**19,964**（2026-08-16 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-08-16:2026-12-21/dsh-claude-move)；npm 官方口径，含 CI/镜像/爬虫）
 <!-- /automd:npm-downloads -->
+
+
+### 装完后第一句试试
+
+> 使用 dsh-claude-move 对当前工作区执行一次快速检查并输出结构化摘要。
 
 ## 简介
 
@@ -37,6 +42,11 @@ dsh plugin --profile web add dsh-claude-move
 ```
 
 若仅需扫描本地 Claude Code 数据而不立即导入，可先通过 Web 界面右下角的浮动迁移面板查看扫描结果，或调用 `move_detect` 与 `move_preview` 工具检查待导入清单。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -89,7 +99,7 @@ dsh plugin --profile web add dsh-claude-move
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.4.0-alpha.1 <0.5.0-0`
+- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
 - **插件标识**：Cordis ID `perrylink-claude-move`
 - **操作系统**：支持存在上述源代理本地目录的 Windows、macOS 与 Linux 环境

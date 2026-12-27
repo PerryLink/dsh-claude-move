@@ -149,7 +149,10 @@
     "claude-code",
     "migration",
     "session-import",
-    "resume"
+    "resume",
+    "perrylink",
+    "prompt-modification",
+    "remote-access"
   ],
   "engines": {
     "node": ">=24.9.0 <25",

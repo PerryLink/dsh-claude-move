@@ -2610,6 +2610,19 @@ function registerRouteDefinitions(ctx, config, state, webServer) {
       }
       const jobId = randomUUID()
       const controller = new AbortController()
+      const fiberSignal = ctx.fiber && ctx.fiber.signal
+      const onFiberAbort = () => {
+        if (!controller.signal.aborted) {
+          controller.abort(fiberSignal?.reason ?? new Error('dsh-claude-move 插件已卸载，导入中止'))
+        }
+      }
+      if (fiberSignal) {
+        if (fiberSignal.aborted) {
+          onFiberAbort()
+        } else {
+          fiberSignal.addEventListener('abort', onFiberAbort, { once: true })
+        }
+      }
       const job = {
         jobId, status: 'running', total: 0, imported: 0, alreadyImported: 0, skipped: 0, failed: 0, results: [],
         controller, hostJobId: null,
@@ -2637,7 +2650,7 @@ function registerRouteDefinitions(ctx, config, state, webServer) {
         }
       }
 
-      void (async () => {
+      const importTask = (async () => {
         try {
           const fs = requireFs(ctx)
           const rawPath = body && typeof body.path === 'string' && body.path !== 'all'
@@ -2679,8 +2692,17 @@ function registerRouteDefinitions(ctx, config, state, webServer) {
             job.status = 'error'
             job.error = String((err && err.message) || err)
           }
+        } finally {
+          if (fiberSignal) {
+            fiberSignal.removeEventListener('abort', onFiberAbort)
+          }
         }
       })()
+      if (ctx.fiber && typeof ctx.fiber.task === 'function') {
+        ctx.fiber.task(importTask)
+      } else {
+        void importTask
+      }
     },
   }))
 

@@ -35,4 +35,11 @@ declare module '@deepseek-ai/dsh-llm' {
   }
 }
 
+// DSH 0.4.0-alpha.3 / 0.4.0-rc.1 moved MessageSourceMap augmentation to '@deepseek-ai/dsh-llm/types'.
+declare module '@deepseek-ai/dsh-llm/types' {
+  interface MessageSourceMap {
+    'dsh-claude-move': { kind: 'dsh-claude-move' } & ContextFormed
+  }
+}
+
 export {}
