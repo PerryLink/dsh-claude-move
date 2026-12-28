@@ -8,9 +8,22 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { apply, requireFs, isTrustedOrigin } from '../index.mjs'
 
+async function removeTempDir(dir) {
+  // Windows may briefly report ENOTEMPTY/EPERM while an async job still closes files.
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    try {
+      await rm(dir, { recursive: true, force: true })
+      return
+    } catch (error) {
+      if (!['ENOTEMPTY', 'EPERM', 'EBUSY'].includes(error?.code) || attempt === 19) throw error
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+  }
+}
+
 async function makeTempDir(t) {
   const dir = await mkdtemp(path.join(tmpdir(), 'claude-move-routes-'))
-  t.after(async () => { await rm(dir, { recursive: true, force: true }) })
+  t.after(async () => { await removeTempDir(dir) })
   return dir
 }
 
@@ -518,4 +531,13 @@ test('面板导入任务接入官方 ctx.jobs：start 与 kill 透传（B5）', 
   await jobRoute.handler(mockReq({ method: 'DELETE', url: '/api/claude-move/job?job=' + jobId }), delRes)
   assert.equal(delRes.status, 200)
   assert.deepEqual(killed, ['host-job-1'], '取消透传官方 jobs.kill')
+  // The mock jobs.kill only records the call; let the import job settle before the
+  // temp directories are removed so Windows does not race the async cleanup.
+  const progressRoute = base.routes.find((r) => r.path === '/api/claude-move/progress')
+  for (let i = 0; i < 100; i += 1) {
+    const res = mockRes()
+    await progressRoute.handler(mockReq({ url: '/api/claude-move/progress?job=' + jobId }), res)
+    if (JSON.parse(res.body).status !== 'running') break
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  }
 })
