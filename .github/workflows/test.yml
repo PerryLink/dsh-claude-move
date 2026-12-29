@@ -12,7 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Hosted macOS runners are capacity-constrained; gate the macOS leg behind MACOS_CI.
+        # Set the MACOS_CI repository variable to true to restore the macOS leg.
+        os: ${{ vars.MACOS_CI == 'true' && fromJson('["ubuntu-latest","macos-latest","windows-latest"]') || fromJson('["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
