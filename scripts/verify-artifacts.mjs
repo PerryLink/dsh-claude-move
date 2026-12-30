@@ -30,7 +30,7 @@ walk(path.join(root, 'lib'), 'lib/')
 if (libFiles.length === 0) throw new Error('lib/ contains no .mjs modules')
 
 for (const rel of ['index.mjs', ...libFiles]) {
-  execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'inherit' })
+  execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'inherit', windowsHide: true })
 }
 
 const index = await import(pathToFileURL(path.join(root, 'index.mjs')).href)

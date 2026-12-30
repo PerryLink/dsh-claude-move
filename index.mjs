@@ -696,7 +696,7 @@ function makeScanTool(ctx, config, state) {
   return defineTool({
     name: 'claude_scan',
     description:
-      'Scan the local Claude Code data: locate the data root ($CLAUDE_CONFIG_DIR or ~/.claude), index every project/session (title, timestamps, message & tool-call counts), directory & git state, memories, skills, global CLAUDE.md and settings.json. Returns a structured JSON index. path narrows to the projects directory, one project, one .jsonl or any directory containing .jsonl files; refresh=true bypasses the incremental cache; projectsLimit/sessionsLimit/fields trim the output. Use import_claude for imports. ' +
+      'Scan the local Claude Code data: locate the data root ($CLAUDE_CONFIG_DIR or ~/.claude), index every project/session (title, timestamps, message & tool-call counts), directory & git state…' +
       '（扫描本机 Claude Code 数据：自动定位数据根目录，索引全部项目/会话、目录与 git 状态、记忆/技能/CLAUDE.md/settings.json；path 收窄范围，refresh 全量重扫，projectsLimit/sessionsLimit/fields 裁剪输出。导入请用 import_claude。）',
     parameters: {
       path: {
@@ -725,6 +725,7 @@ function makeScanTool(ctx, config, state) {
       schema: scanIndexSchema,
       render: renderScan,
     },
+    isConcurrencySafe: () => true,
     async execute(args, exec) {
       const value = await runScan(ctx, config, args, exec?.signal)
       state?.invalidateSkills?.()
@@ -1766,7 +1767,7 @@ function makeImportTool(ctx, config) {
   return defineTool({
     name: 'import_claude',
     description:
-      'Copy Claude Code JSONL transcripts into resumable DSH sessions. path is a single .jsonl, a directory, "~/.claude/projects" or "all". Full-fidelity user/assistant/tool/thinking mapping, balanced session events, per-cwd workspace attach. Copy-only: never deletes source files and never deletes/rewrites existing DSH sessions. Re-import appends only new turns; force=true saves a fresh full copy under a new id (import-<src>-<n>) and keeps the old copy. Malformed lines carry line numbers, suspected secrets are reported by position only, permission-class records are counted, not imported. Returns a single-file or per-file batch summary. ' +
+      'Copy Claude Code JSONL transcripts into resumable DSH sessions. path is a single .jsonl, a directory, "~/.claude/projects" or "all". Full-fidelity user/assistant/tool/thinking mapping, balanced…' +
       '（从 Claude Code JSONL transcript 复制导入历史对话为可续聊的 DSH 会话；全保真映射、按 cwd 挂接工作区；复制式迁移，绝不删除源文件或改写既有会话；重复导入增量续写，force=true 另存新 id 完整副本；畸形行报行号、密钥只报位置、权限类记录只统计。）',
     parameters: {
       path: {
@@ -1791,6 +1792,7 @@ function makeImportTool(ctx, config) {
       schema: importResultSchema,
       render: renderImport,
     },
+    isConcurrencySafe: () => false,
     async execute(args, exec) {
       const fs = requireFs(ctx)
       const claudeHome = config.claudeHome ? path.resolve(config.claudeHome) : locateClaudeHome()
@@ -1906,8 +1908,8 @@ export async function runExport(ctx, config, args, signal) {
     throw new Error(`会话 ${sessionId} 无可导出的对话内容（user/assistant/tool 轮次为空）`)
   }
   const target = resolveExportTarget(args?.path, sessionId, config)
-  await mkdir(path.dirname(target), { recursive: true })
-  await writeFile(target, result.lines.map((l) => l + '\n').join(''), 'utf8')
+  await mkdir(path.dirname(target), { recursive: true, mode: 0o700 })
+  await writeFile(target, result.lines.map((l) => l + '\n').join(''), { encoding: 'utf8', mode: 0o600 })
   return {
     sessionId,
     path: target,
@@ -1946,7 +1948,7 @@ function makeExportTool(ctx, config) {
   return defineTool({
     name: 'claude_export',
     description:
-      'Export a DSH session back into a resumable Claude Code JSONL transcript (user/assistant/tool turns, thinking and tool_use/tool_result pairing, file reference best-effort mapping). Read-only on the source session; writes one .jsonl target. Round-trips the same shape claude_scan/import_claude consume, so the export can be re-imported or resumed by Claude Code. ' +
+      'Export a DSH session back into a resumable Claude Code JSONL transcript (user/assistant/tool turns, thinking and tool_use/tool_result pairing, file reference best-effort mapping). Read-only on…' +
       '（把 DSH 会话回迁为 Claude Code 可 resume 的 JSONL transcript：覆盖 user/assistant/tool 轮次、thinking 与 tool_use/tool_result 配对、文件引用尽力映射。只读源会话，只写一个目标 .jsonl；与 import_claude 同构，可被再次导入或由 Claude Code resume。）',
     parameters: {
       sessionId: {
@@ -2900,8 +2902,8 @@ export function makeWizardRuntime(ctx, config, state) {
     },
     /** 目标文件写入（只写 $DSH_HOME 下的 skills/AGENTS.md 等落点）。 */
     async writeTarget(p, content) {
-      await mkdir(path.dirname(p), { recursive: true })
-      await writeFile(p, content, 'utf8')
+      await mkdir(path.dirname(p), { recursive: true, mode: 0o700 })
+      await writeFile(p, content, { encoding: 'utf8', mode: 0o600 })
     },
     /** 源文件读取（不存在 → null）。 */
     async readSource(p) {
@@ -3022,48 +3024,112 @@ export function makeWizardRuntime(ctx, config, state) {
 }
 
 /**
- * move_detect 输出 schema（宽松，源内部结构由解析器决定）。
+ * move_detect 输出 schema（顶层与 stats 严格收敛，sources 元素由各源解析器决定）。
  * @satisfies {import('@deepseek-ai/dsh-tools').ValueSchemaSpec}
  */
 const moveDetectSchema = {
   type: 'object',
-  additionalProperties: true,
+  additionalProperties: false,
   properties: {
-    stats: { type: 'object', additionalProperties: true, required: true },
+    stats: {
+      type: 'object',
+      additionalProperties: false,
+      required: true,
+      properties: {
+        sessions: { type: 'integer', required: true },
+        skills: { type: 'integer', required: true },
+        memories: { type: 'integer', required: true },
+        instructions: { type: 'integer', required: true },
+        commands: { type: 'integer', required: true },
+        hooks: { type: 'integer', required: true },
+      },
+    },
     sources: { type: 'array', required: true },
   },
 }
 
 /**
- * move_preview 输出 schema。
+ * move_preview 输出 schema（严格收敛 counts / conflicts / previews 结构）。
  * @satisfies {import('@deepseek-ai/dsh-tools').ValueSchemaSpec}
  */
 const movePreviewSchema = {
   type: 'object',
-  additionalProperties: true,
+  additionalProperties: false,
   properties: {
-    counts: { type: 'object', additionalProperties: true, required: true },
-    conflicts: { type: 'array', required: true },
-    previews: { type: 'array', required: true },
+    counts: {
+      type: 'object',
+      additionalProperties: false,
+      required: true,
+      properties: {
+        new: { type: 'integer', required: true },
+        unchanged: { type: 'integer', required: true },
+        changed: { type: 'integer', required: true },
+        conflict: { type: 'integer', required: true },
+        unsupported: { type: 'integer', required: true },
+      },
+    },
+    conflicts: {
+      type: 'array',
+      required: true,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          key: { type: 'string', required: true },
+          reason: { type: 'string' },
+          diff: { type: 'string' },
+          existing: { type: 'string' },
+        },
+      },
+    },
+    previews: {
+      type: 'array',
+      required: true,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          key: { type: 'string', required: true },
+          source: { type: 'string', required: true },
+          kind: { type: 'string', required: true },
+          status: { type: 'string', required: true },
+          reason: { type: 'string' },
+        },
+      },
+    },
   },
 }
 
 /**
- * move_run 输出 schema（宽松：execution 报告字段）。
+ * move_run 输出 schema（顶层严格收敛 execution 报告与可选 mapErrors 字段）。
  * @satisfies {import('@deepseek-ai/dsh-tools').ValueSchemaSpec}
  */
 const moveRunSchema = {
   type: 'object',
-  additionalProperties: true,
+  additionalProperties: false,
   properties: {
-    approved: { type: 'boolean' },
-    outcome: { type: 'string' },
-    applied: { type: 'integer' },
-    skipped: { type: 'integer' },
-    conflictSkipped: { type: 'integer' },
-    unsupported: { type: 'integer' },
-    failed: { type: 'integer' },
-    results: { type: 'array' },
+    approved: { type: 'boolean', required: true },
+    outcome: { type: 'string', required: true },
+    applied: { type: 'integer', required: true },
+    skipped: { type: 'integer', required: true },
+    conflictSkipped: { type: 'integer', required: true },
+    unsupported: { type: 'integer', required: true },
+    failed: { type: 'integer', required: true },
+    newSessions: {
+      type: 'array',
+      required: true,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          key: { type: 'string', required: true },
+          sessionId: { type: 'string', required: true },
+          title: { type: 'string' },
+        },
+      },
+    },
+    results: { type: 'array', required: true },
+    mapErrors: { type: 'array' },
   },
 }
 
@@ -3140,7 +3206,7 @@ function makeMoveTools(ctx, config, state) {
   const detectTool = defineTool({
     name: 'move_detect',
     description:
-      'Detect migratable data from other coding agents (Claude Code / Codex / OpenCode / Hermes) with a read-only whitelist scan: sessions, skills, memories, instruction files, commands and hooks. Returns per-source counts and errors. Use move_preview next for per-item status and conflict diffs. ' +
+      'Detect migratable data from other coding agents (Claude Code / Codex / OpenCode / Hermes) with a read-only whitelist scan: sessions, skills, memories, instruction files, commands and hooks.' +
       '（只读白名单扫描四源（Claude Code/Codex/OpenCode/Hermes）可迁移内容：会话/技能/记忆/指令/命令/钩子，逐源计数与错误。下一步 move_preview。）',
     parameters: {
       source: {
@@ -3150,6 +3216,7 @@ function makeMoveTools(ctx, config, state) {
       },
     },
     output: { schema: moveDetectSchema, render: renderMoveDetect },
+    isConcurrencySafe: () => true,
     async execute(args, exec) {
       const detections = []
       for (const source of sourcesOf(args?.source)) {
@@ -3163,7 +3230,7 @@ function makeMoveTools(ctx, config, state) {
   const previewTool = defineTool({
     name: 'move_preview',
     description:
-      'Preview the four-source migration plan: per-item idempotent status (new/changed/unchanged/conflict/unsupported), conflict diffs when a target was manually edited, and counts. No writes. Use move_run to execute; pass resolve per conflict key (skip/overwrite/rename/merge, default skip). ' +
+      'Preview the four-source migration plan: per-item idempotent status (new/changed/unchanged/conflict/unsupported), conflict diffs when a target was manually edited, and counts. No writes. Use…' +
       '（预览四源迁移计划：逐项幂等状态（新增/更新/跳过/冲突/不支持）、目标被手工修改时的冲突 diff 与计数。零写入。执行用 move_run，冲突按 key 传 resolve。）',
     parameters: {
       source: {
@@ -3177,6 +3244,7 @@ function makeMoveTools(ctx, config, state) {
       },
     },
     output: { schema: movePreviewSchema, render: renderMovePreview },
+    isConcurrencySafe: () => false,
     async execute(args, exec) {
       const detections = []
       for (const source of sourcesOf(args?.source)) {
@@ -3213,7 +3281,7 @@ function makeMoveTools(ctx, config, state) {
   const runTool = defineTool({
     name: 'move_run',
     description:
-      'Execute the four-source migration after approval (ctx.approval; fails closed when unavailable or rejected — nothing is written). Import sessions (resumable), copy/convert skills into $DSH_HOME/skills, append memories/instructions as managed sections of $DSH_HOME/AGENTS.md, register prompt-only commands. Idempotent via move.json manifest; force re-applies; conflicts need per-key resolve (skip/overwrite/rename/merge, default skip). ' +
+      'Execute the four-source migration after approval (ctx.approval; fails closed when unavailable or rejected — nothing is written). Import sessions (resumable), copy/convert skills into…' +
       '（审批后执行四源迁移（fail-closed：审批不可用/拒绝时零写入）。导入可续聊会话、技能拷入 $DSH_HOME/skills、记忆/指令追加为 $DSH_HOME/AGENTS.md 管理段、纯提示词命令注册为 DSH 命令。move.json 幂等；force 重应用；冲突按 key 传 resolve。）',
     parameters: {
       source: {
@@ -3237,6 +3305,7 @@ function makeMoveTools(ctx, config, state) {
       },
     },
     output: { schema: moveRunSchema, render: renderMoveRun },
+    isConcurrencySafe: () => false,
     async execute(args, exec) {
       const detections = []
       for (const source of sourcesOf(args?.source)) {
@@ -3414,18 +3483,35 @@ export function registerManifestCommands(ctx, state) {
  * @param config - 经 Schemastery 校验的插件配置。
  */
 export function apply(ctx, config = {}) {
+  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
   // Service Provider — 挂载即注册：扫描/导入/导出工具经 ctx.tools.register 注册，
   // 个人上下文贡献、命令与面板路由经 registerContextContributions / registerCommands /
   // registerWebRoutes 注册（全部随 fiber 卸载撤销）。
   const state = makeClaudeState(config)
-  ctx.tools.register(makeScanTool(ctx, config, state))
-  ctx.tools.register(makeImportTool(ctx, config))
-  if (config.enableExport !== false) ctx.tools.register(makeExportTool(ctx, config))
-  if (config.enableMove !== false) {
-    const move = makeMoveTools(ctx, config, state)
-    ctx.tools.register(move.detect)
-    ctx.tools.register(move.preview)
-    ctx.tools.register(move.run)
+  const registerAllTools = () => {
+    const disposers = [
+      ctx.tools.register(makeScanTool(ctx, config, state)),
+      ctx.tools.register(makeImportTool(ctx, config)),
+    ]
+    if (config.enableExport !== false) disposers.push(ctx.tools.register(makeExportTool(ctx, config)))
+    if (config.enableMove !== false) {
+      const move = makeMoveTools(ctx, config, state)
+      disposers.push(
+        ctx.tools.register(move.detect),
+        ctx.tools.register(move.preview),
+        ctx.tools.register(move.run),
+      )
+    }
+    return () => {
+      for (let i = disposers.length - 1; i >= 0; i--) {
+        if (typeof disposers[i] === 'function') disposers[i]()
+      }
+    }
+  }
+  if (typeof ctx.effect === 'function') {
+    ctx.effect(registerAllTools, 'dsh-claude-move: tools')
+  } else {
+    registerAllTools()
   }
   registerContextContributions(ctx, config, state)
   registerCommands(ctx, config)
