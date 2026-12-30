@@ -192,7 +192,8 @@
     "@deepseek-ai/schemastery": "3.20.2-alpha.3",
     "@deepseek-ai/dsh-package-manifest": "0.4.0-alpha.1",
     "@deepseek-ai/dsh-session-persistence": "0.4.0-alpha.1",
-    "@deepseek-ai/dsh-session-projection-cache": "0.4.0-alpha.1"
+    "@deepseek-ai/dsh-session-projection-cache": "0.4.0-alpha.1",
+    "@perrylink/dsh-core": "^0.1.0"
   },
   "funding": {
     "type": "individual",
