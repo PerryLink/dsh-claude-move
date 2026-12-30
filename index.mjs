@@ -60,6 +60,7 @@ import * as hermesParser from './lib/sources/hermes/parser.mjs'
 import * as hermesMapper from './lib/sources/hermes/mapper.mjs'
 import { convertOpencodeRows, loadDbSessionRows, loadLegacySessionRows } from './lib/sources/opencode/convert.mjs'
 import { mergeDetections } from './lib/sources/contract.mjs'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = 'claude-move'
 
@@ -3264,7 +3265,7 @@ function makeMoveTools(ctx, config, state) {
         conflicts: preview.conflicts.map((c) => ({
           key: c.plan.key,
           reason: c.reason,
-          ...(c.diff ? { diff: c.diff } : {}),
+          ...(c.diff ? { diff: Array.isArray(c.diff) ? c.diff.join('\n') : c.diff } : {}),
           ...(c.existing ? { existing: c.existing } : {}),
         })),
         previews: preview.previews.map((p) => ({
@@ -3483,7 +3484,7 @@ export function registerManifestCommands(ctx, state) {
  * @param config - 经 Schemastery 校验的插件配置。
  */
 export function apply(ctx, config = {}) {
-  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   // Service Provider — 挂载即注册：扫描/导入/导出工具经 ctx.tools.register 注册，
   // 个人上下文贡献、命令与面板路由经 registerContextContributions / registerCommands /
   // registerWebRoutes 注册（全部随 fiber 卸载撤销）。

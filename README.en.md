@@ -6,7 +6,7 @@ English | [简体中文](README.md)
 
 **A four-source, copy-only migration wizard for DeepSeek Harness — import Claude Code, Codex, OpenCode, and Hermes sessions, memory, and skills into resumable DSH sessions.**
 
-> Maintenance & Timed-Sunset notice: `dsh-claude-move` has been feature-frozen since `2026-10-05` and is in a 180-day Timed-Sunset migration window from `2026-12-20` to `2027-06-18` as session synchronization consolidates into `dsh-session-sync`. Compatibility and bugfix releases continue throughout the window; the plugin is not retired.
+> Maintenance & Timed-Sunset notice: `dsh-claude-move` has been feature-frozen since `2026-10-05` and is in a 180-day Timed-Sunset migration window from `2026-12-20` to `2027-06-18`: ongoing session synchronization consolidates into `dsh-session-sync`, while ongoing external Skill grafting and reuse (`SKILL.md`, `skills.sh`, ClawHub, Claude Code plugins, and Cursor `.mdc`) moves to `dsh-skill-graft`. Compatibility and bugfix releases continue throughout the window; the plugin is not retired.
 
 <!-- automd:compat -->
 DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Cordis ID `perrylink-claude-move`
@@ -85,7 +85,7 @@ Key options can be tuned in your plugin configuration; see [docs/configuration.m
 - **Copy-only source access**: Source directories for Claude Code, Codex, OpenCode, and Hermes are never modified or deleted.
 - **No silent config mutation**: `settings.json` entries (permissions, environment variables, hooks) are emitted as non-auto-applied suggestions for manual review.
 - **Approval gate**: Keep `requireApproval: true` unless you have already verified paths and mappings with `move_preview`.
-- **Feature freeze & Timed-Sunset**: Feature-frozen since `2026-10-05`; only compatibility and bugfix releases ship during the `2026-12-20` to `2027-06-18` migration window. New setups should plan to adopt `dsh-session-sync`.
+- **Feature freeze & Timed-Sunset**: Feature-frozen since `2026-10-05`; only compatibility and bugfix releases ship during the `2026-12-20` to `2027-06-18` migration window. New setups should adopt `dsh-session-sync` for ongoing session sync and `dsh-skill-graft` for external Skill reuse.
 
 ## Compatibility
 
@@ -98,7 +98,7 @@ Key options can be tuned in your plugin configuration; see [docs/configuration.m
 
 - **Per-project isolation**: Set `workspaceMode: "per-project"` in multi-repo setups so `CLAUDE.md` instructions and session histories remain scoped to each project.
 - **Incremental re-runs and resets**: Running `/move` again skips items already recorded in `move.json`; run `/claude-move-reset` if you change workspace mappings and want a clean re-import.
-- **Transitioning to `dsh-session-sync`**: Use `/claude-export` to archive a snapshot after one-time migration and move ongoing session synchronization to `dsh-session-sync`.
+- **Transitioning to `dsh-session-sync` and `dsh-skill-graft`**: Use `/claude-export` to archive a snapshot after one-time migration, move ongoing session synchronization to `dsh-session-sync`, and adopt `dsh-skill-graft` for ongoing external Skill discovery, security gating, and grafting.
 
 ## FAQ
 
@@ -113,7 +113,7 @@ Yes. Compatibility and bugfix releases continue throughout `2026-12-20` to `2027
 
 ## Ecosystem & Interoperability
 
-`dsh-claude-move` is part of the PerryLink DeepSeek Harness plugin family and pairs naturally with `dsh-session-sync` (ongoing session sync successor) and `dsh-memento` (long-term memory). See [docs/family.md](docs/family.md) for the complete PerryLink plugin catalog.
+`dsh-claude-move` is part of the PerryLink DeepSeek Harness plugin family and pairs naturally with `dsh-session-sync` (ongoing session sync successor), `dsh-skill-graft` (DSH 0.4.x native external Skill grafting & graduation runtime), and `dsh-memento` (long-term memory). See [docs/family.md](docs/family.md) for the complete PerryLink plugin catalog.
 
 ## Development & License
 
